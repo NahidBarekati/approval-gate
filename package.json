@@ -7,5 +7,5 @@
   "type": "module",
   "exports": "./src/gate.ts",
   "engines": { "node": ">=22.18" },
-  "scripts": { "test": "node --test test/*.test.ts", "demo": "node examples/refund.ts" }
+  "scripts": { "test": "node --test test/*.test.ts", "demo": "node examples/refund.ts", "web": "node examples/web.ts" }
 }
