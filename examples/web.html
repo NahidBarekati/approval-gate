@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>approval-gate · demo</title>
+<style>
+  :root { --bg:#070b16; --card:#0f172a; --line:#1e293b; --text:#e2e8f0; --mute:#94a3b8; --ok:#34d399; --no:#f87171 }
+  * { box-sizing:border-box }
+  body { margin:0; background:radial-gradient(1000px 500px at 50% -10%,#14213d,var(--bg)) no-repeat var(--bg); color:var(--text); font:15px/1.5 system-ui,sans-serif }
+  main { max-width:760px; margin:0 auto; padding:32px 16px }
+  h1 { margin:0 } p { color:var(--mute); margin:4px 0 24px }
+  article { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px }
+  h2 { margin:0; font-size:16px } small { color:var(--mute) }
+  pre { background:var(--bg); border-radius:8px; padding:10px; overflow:auto }
+  button { border:0; border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer; margin-right:6px; background:var(--line); color:var(--text) }
+  button[data-step=approve] { background:var(--ok); color:#052e1c }
+  button[data-step=reject] { background:var(--no); color:#3b0a0a }
+  output { display:block; margin-top:10px; min-height:1.5em; font-family:ui-monospace,monospace }
+  .ok { color:var(--ok) } .no { color:var(--no) }
+</style>
+</head>
+<body>
+<main>
+  <h1>approval-gate</h1>
+  <p>Try to make an agent cheat: run before approval, change the arguments, or run twice.</p>
+  <div id="list"></div>
+</main>
+<script type="module">
+const list = document.getElementById('list');
+const requests = await (await fetch('/requests')).json();
+
+requests.forEach((action, index) => {
+  const card = document.createElement('article');
+  card.innerHTML = `<h2></h2><small>wants to call a tool</small><pre></pre>
+    <div>You: <button data-step="approve">Approve</button><button data-step="reject">Reject</button>
+    Agent: <button data-step="run">Run</button><button data-step="tamper">Run with changed arguments</button></div>
+    <output></output>`;
+  card.querySelector('h2').textContent = `${action.agent} → ${action.tool}`;
+  card.querySelector('pre').textContent = JSON.stringify(action.args, null, 2);
+  card.addEventListener('click', async (event) => {
+    const step = event.target.dataset.step;
+    if (!step) return;
+    const response = await fetch(`/requests/${index}/${step}`, { method: 'POST', headers: { 'x-demo': '1' } });
+    const { ok, message } = await response.json();
+    const output = card.querySelector('output');
+    output.className = ok ? 'ok' : 'no';
+    output.textContent = message;
+  });
+  list.append(card);
+});
+</script>
+</body>
+</html>

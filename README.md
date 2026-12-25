@@ -30,6 +30,12 @@ agent runs the approved action     refunded (idempotency key 10c678c4)
 agent retries (no second refund)   refunded (idempotency key 10c678c4)
 ```
 
+## Play both sides in the browser
+
+`npm run web`, then open the printed address. Approve a request yourself, and try to make the agent cheat.
+
+<img src="docs/web-demo.jpg" width="508" alt="Three agent requests; a changed argument and a run without approval are refused">
+
 ## What it guarantees
 
 | Risk | What happens |
