@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/NahidBarekati/approval-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/NahidBarekati/approval-gate/actions/workflows/ci.yml)
 
-Human approval for AI agent actions. **What a person approved is what runs, and it runs at most once.** TypeScript, no dependencies.
+Human approval for AI agent actions. **What a person approved is what runs, and it runs at most once.** TypeScript, no runtime dependencies.
 
 An agent that can send money, delete records or message customers needs more than an "Are you sure?" button. Between the approval and the call, the arguments can change, the request can be replayed, and a retry can do it twice.
 
@@ -53,8 +53,19 @@ agent retries (no second refund)   refunded (idempotency key 10c678c4)
 
 - **Authenticate the approver.** The gate records who approved; it cannot know who is calling `approve`.
 - **Keep `approve` away from the agent.** Put it behind your own signed-in route.
-- **Use a shared store with more than one instance.** `MemoryStore` is for one process. `Store` has three methods; `move` must be atomic.
+- **Use a shared store with more than one instance.** `MemoryStore` is for one process; `PostgresStore` is for several (see below).
 - **Pass on the idempotency key.** If the process dies while an action runs, the request stays `running`. Only the service you called knows whether it happened.
+
+## Storage
+
+`Store` is a small repository interface with two adapters, and [one test suite](test/store.test.ts) runs against both.
+
+```ts
+await pool.query(SCHEMA);
+const gate = createGate({ secret, store: new PostgresStore(pool) });
+```
+
+One open request per action is a partial unique index; a state change is a conditional `UPDATE`.
 
 ## Run the tests
 

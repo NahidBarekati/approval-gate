@@ -3,6 +3,7 @@ import { canonical } from './canonical.ts';
 import { MemoryStore, type Entry, type Store } from './store.ts';
 
 export { canonical } from './canonical.ts';
+export { PostgresStore, SCHEMA, type Queryable } from './postgres-store.ts';
 export { MemoryStore, type Entry, type State, type Store } from './store.ts';
 
 /** A tool call an agent wants to make. */
@@ -74,7 +75,8 @@ export function createGate({ secret, ttlMs = 10 * 60_000, store = new MemoryStor
     const claims = read(ticket);
     // The approver is shown the action; it has to be the one in the ticket.
     if (fingerprintOf(action) !== claims.fingerprint) throw new Refused('changed');
-    if (approver === action.agent) throw new Refused('self-approval');
+    // An empty name is a missing login, not a person.
+    if (!approver.trim() || approver.trim().toLowerCase() === action.agent.trim().toLowerCase()) throw new Refused('self-approval');
     if (!(await store.move(claims.id, 'pending', to, { approver }))) {
       await entryOf(claims.id);
       throw new Refused('already-decided');
